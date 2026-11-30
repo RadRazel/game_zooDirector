@@ -13,12 +13,10 @@ public class Зоопарк
     public int Day { get; private set; } = 1;
     public const int LastDay = 10;
     public bool Finished => Day > LastDay || animals.Count == 0;
-    public bool FeedAnimal(Животное target)
+    public bool FeedAnimal(Животное target, Корм food)
     {
-        if (Finished || !animals.Contains(target)) return false;
-        var food = foodStock.Where(f => f.Amount > 0 && f.NutritionFor(target) > 0)
-                            .OrderByDescending(f => f.NutritionFor(target)).FirstOrDefault();
-        if (food == null || !target.Eat(food)) return false;
+        if (Finished || !animals.Contains(target) || !foodStock.Contains(food)) return false;
+        if (!target.Eat(food)) return false;
         return food.TakeOne();
     }
     public void NextDay()

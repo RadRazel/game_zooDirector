@@ -5,6 +5,7 @@ public abstract class Животное
     private readonly string name;
     protected int satiety;
     protected readonly int maxSatiety;
+    public bool IsFull => satiety >= maxSatiety;
     protected Животное(string name, int maximum)
     {
         this.name = name;
