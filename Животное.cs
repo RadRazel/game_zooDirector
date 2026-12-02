@@ -6,6 +6,8 @@ public abstract class Животное
     protected int satiety;
     protected readonly int maxSatiety;
     public bool IsFull => satiety >= maxSatiety;
+    public string Name => name;
+    public double SatietyRatio => (double)satiety / maxSatiety;
     protected Животное(string name, int maximum)
     {
         this.name = name;
