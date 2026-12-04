@@ -4,11 +4,11 @@
   <key>CFBundleName</key><string>Директор зоопарка</string>
   <key>CFBundleDisplayName</key><string>Директор зоопарка</string>
   <key>CFBundleIdentifier</key><string>com.radrazel.zoodirector</string>
-  <key>CFBundleExecutable</key><string>ZooDirectorMac</string>
+  <key>CFBundleExecutable</key><string>ZooDirectorDesktop</string>
   <key>CFBundleIconFile</key><string>lion.icns</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.2.0</string>
-  <key>CFBundleVersion</key><string>120</string>
+  <key>CFBundleShortVersionString</key><string>2.0.0</string>
+  <key>CFBundleVersion</key><string>200</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>NSHighResolutionCapable</key><true/>
 </dict></plist>

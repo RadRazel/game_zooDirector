@@ -4,7 +4,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <AssemblyName>ZooDirectorMac</AssemblyName>
+    <AssemblyName>ZooDirectorDesktop</AssemblyName>
+    <ApplicationIcon>../Assets/lion.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
@@ -12,5 +13,6 @@
     <Compile Include="../Директор.cs;../Зоопарк.cs;../Животное.cs;../Корм.cs;../Лев.cs;../Слон.cs;../Обезьяна.cs;../Мясо.cs;../Трава.cs;../Фрукты.cs" Link="Model/%(Filename)%(Extension)" />
     <AvaloniaResource Include="../Assets/animals.png" Link="Assets/animals.png" />
     <AvaloniaResource Include="../Assets/lion.ico" Link="Assets/lion.ico" />
+    <AvaloniaResource Include="../Assets/habitat.png" Link="Assets/habitat.png" />
   </ItemGroup>
 </Project>

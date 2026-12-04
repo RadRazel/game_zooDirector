@@ -10,6 +10,7 @@ public class Директор
         this.name = string.IsNullOrWhiteSpace(name) ? "Директор" : name.Trim();
         Money = money;
         this.zoo = zoo;
+        zoo.DailyIncomeEarned += income => Money = checked(Money + income);
     }
     public string GetName() => name;
     public bool BuyFood(Корм food, int amount)

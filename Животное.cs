@@ -22,6 +22,7 @@ public abstract class Животное
         return true;
     }
     public int GetSatiety() => satiety;
-    public void DecreaseSatiety() => satiety = Math.Max(0, satiety - Random.Shared.Next(10, 21));
+    public void DecreaseSatiety() => DecreaseSatiety(0);
+    public void DecreaseSatiety(int extra) => satiety = Math.Max(0, satiety - Random.Shared.Next(8, 15) - extra);
     public override string ToString() => $"{GetType().Name} {name}: {satiety}/{maxSatiety}";
 }

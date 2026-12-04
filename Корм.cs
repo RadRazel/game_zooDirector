@@ -3,8 +3,10 @@ namespace ZooDirector;
 public abstract class Корм
 {
     public int Amount { get; private set; }
-    public int UnitPrice { get; }
-    protected Корм(int price) => UnitPrice = price;
+    private readonly int basePrice;
+    public int UnitPrice { get; private set; }
+    protected Корм(int price) => UnitPrice = basePrice = price;
+    public void UpdatePrice(int percent) => UnitPrice = Math.Max(1, basePrice * percent / 100);
     public abstract int NutritionFor(Животное animal);
     public void Add(int amount)
     {
