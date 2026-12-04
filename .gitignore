@@ -5,3 +5,4 @@
 *.suo
 .DS_Store
 *.zip
+**/publish/

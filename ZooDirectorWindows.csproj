@@ -14,6 +14,7 @@
 
   <ItemGroup>
     <Compile Remove="ZooDirector/**/*.cs" />
+    <Compile Remove="ZooDirectorMac/**/*.cs" />
     <EmbeddedResource Include="Assets/animals.png" LogicalName="ZooDirector.Assets.animals.png" />
     <EmbeddedResource Include="Assets/lion.ico" LogicalName="ZooDirector.Assets.lion.ico" />
   </ItemGroup>
