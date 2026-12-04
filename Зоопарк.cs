@@ -82,7 +82,10 @@ public class Зоопарк
     }
 
     // Совместимость с консольной версией: проводит оставшееся время дня.
-    public void NextDay() => AdvanceTime(TimeSpan.FromSeconds(SecondsLeft));
+    public void NextDay()
+    {
+        if (!Finished) AdvanceTime(TimeSpan.FromSeconds(DaySeconds - elapsedSeconds % DaySeconds));
+    }
     public double GetAverageSatiety() => animals.Count == 0 ? 0 : animals.Average(a => a.GetSatiety());
     public double GetAverageSatietyRatio() => animals.Count == 0 ? 0 : animals.Average(a => a.SatietyRatio);
 }

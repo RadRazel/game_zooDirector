@@ -27,6 +27,7 @@ public sealed class MainWindow : Window
     private readonly TextBlock notice = new() { TextWrapping = TextWrapping.Wrap, FontSize = 13 };
     private readonly TextBlock dayEvent = new() { TextWrapping = TextWrapping.Wrap, FontSize = 14 };
     private readonly Button feedAll = Button("Покормить всех");
+    private readonly Button nextDay = Button("Следующий день →");
     private readonly DispatcherTimer frame = new() { Interval = TimeSpan.FromMilliseconds(40) };
     private readonly Stopwatch watch = new();
     private readonly Dictionary<Животное, AnimalActor> actors = new();
@@ -35,6 +36,8 @@ public sealed class MainWindow : Window
     private Животное? selected;
     private double previousTime;
     private bool running;
+    private bool confirmationOpen;
+    private Control? gameContent;
 
     public MainWindow()
     {
@@ -62,38 +65,72 @@ public sealed class MainWindow : Window
     private static Button Button(string text) => new()
     {
         Content = text, Background = Green, Foreground = Brushes.White, Padding = new Thickness(14, 10),
-        HorizontalContentAlignment = HorizontalAlignment.Center, CornerRadius = new CornerRadius(10)
+        HorizontalContentAlignment = HorizontalAlignment.Center, CornerRadius = new CornerRadius(14),
+        BorderBrush = Brush.Parse("#507256"), BorderThickness = new Thickness(1)
     };
     private IImage Sprite(Животное animal) => sprites[animal switch { Лев => 0, Слон => 1, _ => 2 }];
 
     private void BuildGame()
     {
-        var layout = new Grid { RowDefinitions = new RowDefinitions("100,*,95"), ColumnDefinitions = new ColumnDefinitions("*,310"), Margin = new Thickness(20) };
+        root.Children.Add(new Image { Source = scenery, Stretch = Stretch.Fill });
+        var layout = new Grid { RowDefinitions = new RowDefinitions("105,*,108"), ColumnDefinitions = new ColumnDefinitions("*,310"), Margin = new Thickness(20) };
+        gameContent = layout;
         root.Children.Add(layout);
         var header = new Grid { ColumnDefinitions = new ColumnDefinitions("*,170,150,220") };
-        header.Children.Add(Text("Директор\nзоопарка", 26, true));
-        Grid.SetColumn(clock, 1); header.Children.Add(clock);
-        Grid.SetColumn(budget, 2); header.Children.Add(budget);
-        Grid.SetColumn(health, 3); header.Children.Add(health);
+        header.Children.Add(Hud(Text("Директор\nзоопарка", 26, true)));
+        var clockCard = Hud(clock); Grid.SetColumn(clockCard, 1); header.Children.Add(clockCard);
+        var moneyCard = Hud(budget); Grid.SetColumn(moneyCard, 2); header.Children.Add(moneyCard);
+        var healthCard = Hud(health); Grid.SetColumn(healthCard, 3); header.Children.Add(healthCard);
         Grid.SetColumnSpan(header, 2); layout.Children.Add(header);
         var enclosure = new Grid { ClipToBounds = true, Margin = new Thickness(0, 0, 16, 0) };
-        enclosure.Children.Add(new Image { Source = scenery, Stretch = Stretch.Fill });
         enclosure.Children.Add(habitat);
         Grid.SetRow(enclosure, 1); layout.Children.Add(enclosure);
-        var side = new Border { Background = Brush.Parse("#FCFAF5"), CornerRadius = new CornerRadius(18), Child = new ScrollViewer { Content = sidebar, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled } };
+        var side = new Border { Background = Brush.Parse("#A6FAF5E7"), BorderBrush = Brush.Parse("#70FFFFFF"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(20), Child = new ScrollViewer { Content = sidebar, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled } };
         Grid.SetRow(side, 1); Grid.SetColumn(side, 1); layout.Children.Add(side);
-        var footer = new Grid { ColumnDefinitions = new ColumnDefinitions("*,190,155"), Margin = new Thickness(0, 12, 0, 0) };
+        var footer = new Grid { ColumnDefinitions = new ColumnDefinitions("*,180,185,145"), Margin = new Thickness(0, 12, 0, 0) };
         var messages = new StackPanel { Spacing = 5, Margin = new Thickness(0, 0, 12, 0) };
-        messages.Children.Add(dayEvent); messages.Children.Add(notice); footer.Children.Add(messages);
-        feedAll.Click += (_, _) => { if (running) { int count = zoo.FeedAll(); Refresh($"Накормлено: {count}. Сначала едят самые голодные; расходуется корм со склада."); } };
+        messages.Children.Add(dayEvent); messages.Children.Add(notice); footer.Children.Add(Hud(messages));
+        feedAll.Margin = new Thickness(5);
+        feedAll.Click += (_, _) => ConfirmAction("Покормить весь зоопарк?", "Будет потрачено по одной подходящей порции на каждого голодного животного, пока хватает запасов. Сначала поедят самые голодные. Деньги за это не списываются.", "Да, покормить", () => { int count = zoo.FeedAll(); Refresh($"Накормлено: {count}. Корм списан со склада."); });
         Grid.SetColumn(feedAll, 1); footer.Children.Add(feedAll);
+        nextDay.Margin = new Thickness(5);
+        nextDay.Click += (_, _) => ConfirmAction("Завершить день раньше?", "Оставшиеся минуты дня будут учтены: сытость уменьшится как при обычном ожидании. Затем начнётся следующий день. Пропуск не защищает животных от голода.", "Завершить день", () => { zoo.NextDay(); Refresh($"День {zoo.Day}. Доход: +{zoo.LastIncome} монет."); if (zoo.Finished) ShowResult(); });
+        Grid.SetColumn(nextDay, 2); footer.Children.Add(nextDay);
         var restart = Button("Новая игра");
         restart.Margin = new Thickness(10, 0, 0, 0);
-        restart.Click += (_, _) => { running = false; watch.Stop(); ShowWelcome(); };
-        Grid.SetColumn(restart, 2); footer.Children.Add(restart);
+        restart.Click += (_, _) => ConfirmAction("Начать новую игру?", "Текущая партия будет завершена. Животные, деньги, склад и прожитые дни сбросятся. Этот прогресс не сохраняется, вернуться к нему будет нельзя.", "Начать заново", () => { running = false; watch.Stop(); ShowWelcome(); });
+        Grid.SetColumn(restart, 3); footer.Children.Add(restart);
         Grid.SetRow(footer, 2); Grid.SetColumnSpan(footer, 2); layout.Children.Add(footer);
         habitat.SizeChanged += (_, _) => PlaceActors();
         Refresh("Готовы открыть зоопарк?");
+    }
+    private static Border Hud(Control content) => new() { Child = content, Padding = new Thickness(14, 9), Margin = new Thickness(3), Background = Brush.Parse("#DDFBF7E9"), CornerRadius = new CornerRadius(16) };
+
+    private void ConfirmAction(string title, string description, string yesText, Action action)
+    {
+        if (!running || confirmationOpen) return;
+        Tick();
+        if (!running || zoo.Finished) return;
+        confirmationOpen = true; watch.Stop();
+        var content = new StackPanel { Spacing = 20, MaxWidth = 530 };
+        content.Children.Add(Text(title, 28, true));
+        content.Children.Add(Text(description, 17));
+        content.Children.Add(Text("На время подтверждения игра приостановлена.", 13));
+        var buttons = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*") };
+        var cancel = Button("Отмена"); cancel.Background = Brush.Parse("#787765"); cancel.Margin = new Thickness(0, 0, 8, 0);
+        var yes = Button(yesText); Grid.SetColumn(yes, 1);
+        void Dismiss()
+        {
+            if (overlay != null) root.Children.Remove(overlay);
+            overlay = null; confirmationOpen = false;
+            if (gameContent != null) gameContent.IsEnabled = true;
+        }
+        cancel.Click += (_, _) => { Dismiss(); watch.Start(); };
+        yes.Click += (_, _) => { Dismiss(); action(); if (running && !zoo.Finished) watch.Start(); };
+        buttons.Children.Add(cancel); buttons.Children.Add(yes); content.Children.Add(buttons);
+        ShowOverlay(content);
+        if (overlay != null) overlay.KeyDown += (_, e) => { if (e.Key == Avalonia.Input.Key.Escape && confirmationOpen) { Dismiss(); watch.Start(); e.Handled = true; } };
+        cancel.Focus();
     }
 
     private void ShowWelcome()
@@ -103,6 +140,7 @@ public sealed class MainWindow : Window
         content.Children.Add(Text("Добро пожаловать\nв ваш зоопарк", 34, true));
         content.Children.Add(Text("12 животных. 10 дней. Один внимательный директор.", 18));
         content.Children.Add(Text("День длится 3 минуты. Каждую минуту сытость падает на 8–14 очков. В жару — ещё на 3. Таймер идёт и при выборе еды."));
+        content.Children.Add(Text("Кнопка «Следующий день» позволяет пропустить ожидание с учётом оставшегося голода. Окна подтверждения ставят игру на паузу.", 13));
         content.Children.Add(Text("Нажмите на животное и выберите корм. Львы едят мясо, слоны — траву, обезьяны — всё. «Покормить всех» расходует общий запас, начиная с голодных."));
         content.Children.Add(Text("Старт: 1000 монет и по 3 порции каждого корма. В конце дня посетители приносят 100 монет + 12 за каждого зверя с сытостью не ниже 45%. Следите за ценами и событиями."));
         content.Children.Add(Text("Победа — сохранить хотя бы 8 из 12 животных к концу 10-го дня. Если погибнут все, игра закончится раньше.", 16, true));
@@ -112,6 +150,7 @@ public sealed class MainWindow : Window
     }
     private void ShowOverlay(Control content)
     {
+        if (gameContent != null) gameContent.IsEnabled = false;
         if (overlay != null) root.Children.Remove(overlay);
         var card = new Border { Child = new ScrollViewer { Content = content }, Padding = new Thickness(32), Background = Brush.Parse("#FCFAF4"), CornerRadius = new CornerRadius(24), Margin = new Thickness(24), MaxWidth = 720, MaxHeight = 800, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         overlay = new Border { Background = Brush.Parse("#D923392B"), Child = card };
@@ -121,13 +160,15 @@ public sealed class MainWindow : Window
     {
         if (overlay != null) root.Children.Remove(overlay);
         overlay = null; selected = null; zoo = new Зоопарк(); director = new Директор("Директор", 1000, zoo);
+        confirmationOpen = false;
+        if (gameContent != null) gameContent.IsEnabled = true;
         actors.Clear(); habitat.Children.Clear(); quantities.Clear();
         previousTime = 0; running = true; watch.Restart();
         Refresh("Зоопарк открыт. Следующая потеря сытости — через минуту.");
     }
     private void Tick()
     {
-        if (!running) return;
+        if (!running || confirmationOpen) return;
         double now = watch.Elapsed.TotalSeconds;
         double elapsed = now - previousTime; previousTime = now;
         int oldDay = zoo.Day, oldTicks = zoo.HungerTicks;
@@ -150,6 +191,7 @@ public sealed class MainWindow : Window
     {
         UpdateHeader(); notice.Text = message; dayEvent.Text = zoo.DayEvent;
         feedAll.IsEnabled = running && !zoo.Finished;
+        nextDay.IsEnabled = running && !zoo.Finished;
         foreach (var dead in actors.Keys.Where(a => !zoo.Animals.Contains(a)).ToArray())
         { habitat.Children.Remove(actors[dead].Button); actors.Remove(dead); }
         foreach (var animal in zoo.Animals)
@@ -199,20 +241,31 @@ public sealed class MainWindow : Window
             sidebar.Children.Add(new Separator());
         }
         else sidebar.Children.Add(Text("Нажмите на животное,\nчтобы выбрать еду", 17, true));
-        sidebar.Children.Add(Text("Магазин", 23, true));
+        sidebar.Children.Add(Text("Кормовая лавка", 23, true));
+        sidebar.Children.Add(Text("Пополните запасы для своих питомцев", 12));
         foreach (var food in zoo.FoodStock)
         {
             var card = new StackPanel { Spacing = 6 };
-            card.Children.Add(Text($"{food.GetType().Name} · {food.UnitPrice} монет", 16, true));
+            card.Children.Add(Text(food.GetType().Name, 19, true));
+            card.Children.Add(Text($"{food.UnitPrice} монет за порцию", 12));
             card.Children.Add(Text($"Запас: {food.Amount} порц.", 13));
             var amount = new NumericUpDown { Minimum = 1, Maximum = 100, Value = quantities.GetValueOrDefault(food, 1), FormatString = "0", Height = 34 };
-            var buy = Button("Купить"); buy.IsEnabled = running && !zoo.Finished;
-            void Price() => buy.Content = $"Купить за {(int)(amount.Value ?? 1) * food.UnitPrice}";
+            var buy = Button(""); buy.IsEnabled = running && !zoo.Finished;
+            buy.Background = Brush.Parse("#9A6539"); buy.BorderBrush = Brush.Parse("#BD8B58");
+            buy.HorizontalAlignment = HorizontalAlignment.Stretch;
+            buy.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+            void Price()
+            {
+                var label = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto") };
+                label.Children.Add(Text("В запас", 14, true));
+                var price = Text($"{(int)(amount.Value ?? 1) * food.UnitPrice} мон.", 14, true); price.Margin = new Thickness(14, 0, 0, 0); Grid.SetColumn(price, 1); label.Children.Add(price);
+                buy.Content = label;
+            }
             amount.ValueChanged += (_, _) => { quantities[food] = amount.Value ?? 1; Price(); };
             Price();
             buy.Click += (_, _) => Refresh(director.BuyFood(food, (int)(amount.Value ?? 1)) ? "Запас пополнен." : "Не хватает денег.");
             card.Children.Add(amount); card.Children.Add(buy);
-            sidebar.Children.Add(new Border { Child = card, Padding = new Thickness(12), CornerRadius = new CornerRadius(12), Background = Brush.Parse("#ECEDE3") });
+            sidebar.Children.Add(new Border { Child = card, Padding = new Thickness(12), CornerRadius = new CornerRadius(14), Background = Brush.Parse("#BFFBF6E8"), BorderBrush = Brush.Parse("#809E8D66"), BorderThickness = new Thickness(1) });
         }
     }
     private void ShowResult()
@@ -235,14 +288,12 @@ internal sealed class AnimalActor
     private readonly Image picture;
     private readonly ProgressBar bar;
     private readonly TextBlock caption;
-    private double targetX, targetY;
-    private readonly double speed = Random.Shared.NextDouble() * .018 + .025;
-    public double X { get; private set; }
-    public double Y { get; private set; }
+    public AnimalMotion Motion { get; }
+    public double X => Motion.X;
+    public double Y => Motion.Y;
     public AnimalActor(Животное animal, IImage image, int index)
     {
-        Animal = animal; X = .12 + index % 4 * .22; Y = .24 + index / 4 * .23;
-        NewTarget();
+        Animal = animal; Motion = new AnimalMotion(index);
         picture = new Image { Source = image, Height = 85, Stretch = Stretch.Uniform, RenderTransformOrigin = RelativePoint.Center };
         bar = new ProgressBar { Maximum = 100, Height = 5, Background = Brush.Parse("#CBD4B5") };
         caption = new TextBlock { HorizontalAlignment = HorizontalAlignment.Center, FontSize = 11, FontWeight = FontWeight.Bold, Foreground = Brush.Parse("#223A28") };
@@ -256,23 +307,10 @@ internal sealed class AnimalActor
         bar.Foreground = Brush.Parse(Animal.SatietyRatio < .3 ? "#C5653F" : "#467A46");
         caption.Text = $"{Animal.Name} · {Animal.SatietyRatio:P0}"; Button.IsEnabled = enabled;
     }
-    private void NewTarget() { targetX = .08 + Random.Shared.NextDouble() * .84; targetY = .1 + Random.Shared.NextDouble() * .8; }
     public void Move(double dt, IEnumerable<AnimalActor> all)
     {
         if (Button.IsPointerOver) return;
-        double dx = targetX - X, dy = targetY - Y;
-        double distance = Math.Sqrt(dx * dx + dy * dy);
-        if (distance < .025) { NewTarget(); return; }
-        double vx = dx / distance * speed, vy = dy / distance * speed;
-        foreach (var other in all)
-        {
-            if (other == this) continue;
-            double ox = X - other.X, oy = Y - other.Y, square = ox * ox + oy * oy;
-            if (square > .0001 && square < .04) { vx += ox / square * .004; vy += oy / square * .004; }
-        }
-        double nextX = Math.Clamp(X + vx * dt, .04, .96), nextY = Math.Clamp(Y + vy * dt, .08, .92);
-        if (nextX > .7 && nextY < .22) { targetX = .6; targetY = .35; return; }
-        X = nextX; Y = nextY;
-        picture.RenderTransform = new ScaleTransform(vx < 0 ? -1 : 1, 1);
+        Motion.Move(dt, all.Select(a => a.Motion));
+        picture.RenderTransform = new ScaleTransform(Motion.FacingLeft ? -1 : 1, 1);
     }
 }
