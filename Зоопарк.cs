@@ -59,7 +59,11 @@ public class Зоопарк
     public void AdvanceTime(TimeSpan elapsed)
     {
         if (Finished || elapsed <= TimeSpan.Zero) return;
-        double destination = Math.Min(LastDay * DaySeconds, elapsedSeconds + elapsed.TotalSeconds);
+        AdvanceTo(Math.Min(LastDay * DaySeconds, elapsedSeconds + elapsed.TotalSeconds));
+    }
+
+    private void AdvanceTo(double destination)
+    {
         while (!Finished)
         {
             double boundary = (Math.Floor(elapsedSeconds / 60) + 1) * 60;
@@ -84,7 +88,7 @@ public class Зоопарк
     // Совместимость с консольной версией: проводит оставшееся время дня.
     public void NextDay()
     {
-        if (!Finished) AdvanceTime(TimeSpan.FromSeconds(DaySeconds - elapsedSeconds % DaySeconds));
+        if (!Finished) AdvanceTo(Math.Min(LastDay * DaySeconds, (Math.Floor(elapsedSeconds / DaySeconds) + 1) * DaySeconds));
     }
     public double GetAverageSatiety() => animals.Count == 0 ? 0 : animals.Average(a => a.GetSatiety());
     public double GetAverageSatietyRatio() => animals.Count == 0 ? 0 : animals.Average(a => a.SatietyRatio);
