@@ -5,7 +5,7 @@ rid="${1:-osx-arm64}"
 case "$rid" in osx-arm64|osx-x64) ;; *) echo "Укажите osx-arm64 или osx-x64"; exit 1 ;; esac
 out="$PWD/publish/$rid"
 app="$out/Директор зоопарка.app"
-dotnet publish ZooDirectorMac.csproj -c Release -r "$rid" --self-contained true -p:DebugType=None -p:DebugSymbols=false -o "$out/runtime"
+dotnet publish ZooDirector.csproj -c Release -r "$rid" --self-contained true -p:DebugType=None -p:DebugSymbols=false -o "$out/runtime"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 ditto "$out/runtime" "$app/Contents/MacOS"
 cp Info.plist "$app/Contents/Info.plist"

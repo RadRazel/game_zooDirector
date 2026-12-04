@@ -9,13 +9,12 @@
     <RootNamespace>ZooDirector</RootNamespace>
     <!-- позволяет собрать проект не на Windows (запускать всё равно нужно на Windows) -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
-    <ApplicationIcon>Assets/lion.ico</ApplicationIcon>
+    <ApplicationIcon>../../Assets/lion.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="ZooDirector/**/*.cs" />
-    <Compile Remove="ZooDirectorMac/**/*.cs" />
-    <EmbeddedResource Include="Assets/animals.png" LogicalName="ZooDirector.Assets.animals.png" />
-    <EmbeddedResource Include="Assets/lion.ico" LogicalName="ZooDirector.Assets.lion.ico" />
+    <Compile Include="../../ZooDirector/Model/*.cs" Link="Model/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../Assets/animals.png" LogicalName="ZooDirector.Assets.animals.png" />
+    <EmbeddedResource Include="../../Assets/lion.ico" LogicalName="ZooDirector.Assets.lion.ico" />
   </ItemGroup>
 </Project>

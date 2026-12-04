@@ -32,26 +32,28 @@
 
 ## Исходники
 
-Общее окно для Windows и Mac находится в `ZooDirectorMac` — название папки сохранено с первой Mac-версии. Интерфейс использует Avalonia. Классы животных, корма, зоопарка и директора подключаются из корня репозитория.
+Весь актуальный код версии 2.1 находится в **`ZooDirector`**. Интерфейс использует Avalonia и работает на Windows и Mac. Классы животных, корма, зоопарка и директора находятся в `ZooDirector/Model`.
+
+Для подготовки к защите начните с [объяснения кода](docs/Объяснение-кода.md). [HTML-памятку](docs/Объяснение-кода.html) можно скачать и открыть в браузере без интернета.
 
 ```sh
-dotnet run --project ZooDirectorMac/ZooDirectorMac.csproj
+dotnet run --project ZooDirector/ZooDirector.csproj
 ```
 
 Нужен .NET 10 SDK. Для сборки Mac-приложения на Mac:
 
 ```sh
-bash ZooDirectorMac/package-mac.sh osx-arm64
+bash ZooDirector/package-mac.sh osx-arm64
 # Для Intel замените платформу на osx-x64.
 ```
 
 Для готовой Windows-версии:
 
 ```sh
-dotnet publish ZooDirectorMac/ZooDirectorMac.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+dotnet publish ZooDirector/ZooDirector.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
 ```
 
-Ранние версии WinForms и консольного интерфейса оставлены для учебного сравнения. Готовые сборки 2.0 используют общий интерфейс Avalonia. Диаграмма `zoo_class_diagram.svg` относится к ранней версии и пока не описывает таймер, события и новые методы.
+Ранние версии сохранены в `Legacy/WinForms` и `Legacy/Console`. Для защиты текущей игры открывайте `ZooDirector`. Готовые сборки 2.1 используют общий интерфейс Avalonia. Диаграмма `zoo_class_diagram.svg` относится к ранней версии и пока не описывает таймер, события и новые методы.
 
 ## Проверка
 

@@ -1,10 +1,17 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
+    <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <AssemblyName>ZooDirectorDesktop</AssemblyName>
+    <ApplicationIcon>../Assets/lion.ico</ApplicationIcon>
   </PropertyGroup>
-
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+    <AvaloniaResource Include="../Assets/animals.png" Link="Assets/animals.png" />
+    <AvaloniaResource Include="../Assets/lion.ico" Link="Assets/lion.ico" />
+    <AvaloniaResource Include="../Assets/habitat.png" Link="Assets/habitat.png" />
+  </ItemGroup>
 </Project>
