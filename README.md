@@ -53,7 +53,16 @@ bash ZooDirector/package-mac.sh osx-arm64
 dotnet publish ZooDirector/ZooDirector.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
 ```
 
-Ранние версии сохранены в `Legacy/WinForms` и `Legacy/Console`. Для защиты текущей игры открывайте `ZooDirector`. Готовые сборки 2.1 используют общий интерфейс Avalonia. Диаграмма `zoo_class_diagram.svg` относится к ранней версии и пока не описывает таймер, события и новые методы.
+Ранние версии сохранены в `Legacy/WinForms` и `Legacy/Console`. Для защиты текущей игры открывайте `ZooDirector`. Готовые сборки 2.1 используют общий интерфейс Avalonia.
+
+## Диаграммы классов
+
+Диаграммы соответствуют текущему коду версии 2.1 в `ZooDirector`. Схема разделена на два листа, чтобы поля, методы и связи оставались читаемыми.
+
+- **Лист 1 — игровая модель:** директор, зоопарк, животные и корм, наследование, запасы еды, кормление, время и событие дохода. [Открыть PNG](zoo_class_diagram.png) · [Открыть SVG](zoo_class_diagram.svg).
+- **Лист 2 — интерфейс и движение:** запуск программы, окно Avalonia, отображение животных, таймер и маршруты. [Открыть PNG](zoo_interface_diagram.png) · [Открыть SVG](zoo_interface_diagram.svg).
+
+Названия классов, полей и методов взяты из исходников. Связи со списками животных и корма показаны линиями; отдельного класса `Вольер` в текущей игре нет. Однотипные поля элементов окна сгруппированы в строки. Генератор SVG находится в [docs/build-diagrams.py](docs/build-diagrams.py).
 
 ## Проверка
 
