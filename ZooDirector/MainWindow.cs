@@ -9,18 +9,19 @@ using Avalonia.Threading;
 
 namespace ZooDirector;
 
+//Здесь объявляются поля главного окна — всё, что ему нужно хранить
 public sealed class MainWindow : Window
 {
     private static readonly IBrush Ink = Brush.Parse("#26372B");
     private static readonly IBrush Green = Brush.Parse("#315D42");
     private Зоопарк zoo = new();
     private Директор director;
-    private readonly Bitmap atlas;
-    private readonly Bitmap scenery;
+    private readonly Bitmap atlas; //Общая картинка с изображениями животных.
+    private readonly Bitmap scenery; // Bitmap тип объекта, который хранит растровое изображение.
     private readonly IImage[] sprites;
-    private readonly Grid root = new();
-    private readonly Canvas habitat = new() { ClipToBounds = true };
-    private readonly StackPanel sidebar = new() { Spacing = 12, Margin = new Thickness(16) };
+    private readonly Grid root = new(); //Здесь создаётся главный контейнер окна, внутри которого размещаются элементы интерфейса
+    private readonly Canvas habitat = new() { ClipToBounds = true }; //вольер, ес часть картинки выйдет за него - изо обрежется 
+    private readonly StackPanel sidebar = new() { Spacing = 12, Margin = new Thickness(16) };//боковая панель 
     private readonly TextBlock clock = new() { FontSize = 23, FontWeight = FontWeight.Bold };
     private readonly TextBlock budget = new() { FontSize = 20, FontWeight = FontWeight.Bold };
     private readonly TextBlock health = new() { FontSize = 16 };
